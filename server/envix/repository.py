@@ -45,9 +45,15 @@ def detect_project_types(file_names: list[str]) -> list[str]:
 
 def build_repository_report(
     file_names: list[str],
-    package_data: dict
+    package_data: dict,
+    python_dependencies: list[str]
 ) -> dict:
+    python_summary = {
+        "dependencies": python_dependencies,
+        "dependency_count": len(python_dependencies)
+    }
     return {
         "project_types": detect_project_types(file_names),
-        "node_summary": summarize_node_dependencies(package_data)
+        "node_summary": summarize_node_dependencies(package_data),
+        "python_summary": python_summary
     }
