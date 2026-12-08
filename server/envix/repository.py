@@ -16,6 +16,13 @@ def read_requirements(file_path: str) -> list[str]:
 
 
 def read_package_json(file_path: str) -> dict:
-    text = Path(file_path).read_text(encoding="utf-8")
-    data = json.loads(text)
-    return data
+    try:
+        text = Path(file_path).read_text(encoding="utf-8")
+        data = json.loads(text)
+        return data
+    except FileNotFoundError:
+        print(f"Package file not found: {file_path}")
+        return {}
+    except json.JSONDecodeError:
+        print(f"Invalid JSON in package file: {file_path}")
+        return {}
