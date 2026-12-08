@@ -34,3 +34,11 @@ def summarize_node_dependencies(package_data: dict) -> dict:
         "dependencies": dependencies,
         "dependency_count": dependency_count
     }
+
+def detect_project_types(file_names: list[str]) -> list[str]:
+    project_types = []
+    if "package.json" in file_names:
+        project_types.append("node")
+    if "requirements.txt" in file_names or "pyproject.toml" in file_names:
+        project_types.append("python")
+    return project_types
