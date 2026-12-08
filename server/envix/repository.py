@@ -42,3 +42,12 @@ def detect_project_types(file_names: list[str]) -> list[str]:
     if "requirements.txt" in file_names or "pyproject.toml" in file_names:
         project_types.append("python")
     return project_types
+
+def build_repository_report(
+    file_names: list[str],
+    package_data: dict
+) -> dict:
+    return {
+        "project_types": detect_project_types(file_names),
+        "node_summary": summarize_node_dependencies(package_data)
+    }
