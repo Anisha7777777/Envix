@@ -57,3 +57,19 @@ def build_repository_report(
         "node_summary": summarize_node_dependencies(package_data),
         "python_summary": python_summary
     }
+
+def analyze_local_repository(folder_path: str) -> dict:
+    folder = Path(folder_path)
+    file_names = []
+    for path in folder.iterdir():
+        if path.is_file():
+            file_names.append(path.name)
+    package_data = {}
+    python_dependencies = []
+    package_json_path = folder / "package.json"
+    if package_json_path.is_file():
+        package_data = read_package_json(package_json_path)
+    requirements_file = folder / "requirements.txt"
+    if requirements_file.is_file():
+        python_dependencies = read_requirements(requirements_file)
+    return build_repository_report(file_names, package_data, python_dependencies)
