@@ -26,3 +26,11 @@ def read_package_json(file_path: str) -> dict:
     except json.JSONDecodeError:
         print(f"Invalid JSON in package file: {file_path}")
         return {}
+
+def summarize_node_dependencies(package_data: dict) -> dict:
+    dependencies = package_data.get("dependencies", {})
+    dependency_count = len(dependencies)
+    return {
+        "dependencies": dependencies,
+        "dependency_count": dependency_count
+    }
