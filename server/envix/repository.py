@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from urllib.parse import urlparse
 
 def read_requirements(file_path: str) -> list[str]:
     dependencies = []
@@ -80,3 +81,26 @@ def analyze_local_repository(folder_path: str) -> dict:
         python_dependencies = read_requirements(requirements_file)
 
     return build_repository_report(file_names, package_data, python_dependencies)
+
+
+def parse_github_repo_url(url: str) -> tuple[str, str]:
+    parsed_url = urlparse(url)
+
+    if parsed_url.scheme != "https":
+        raise ValueError("URL must use HTTPS")
+
+    if parsed_url.hostname != "github.com":
+        raise ValueError("URL must be a GitHub repository URL")
+
+    path_parts = parsed_url.path.strip("/").split("/")
+    if len(path_parts) != 2 or "" in path_parts:
+        raise ValueError("URL must include an owner and repository name")
+
+    repo_name = path_parts[1]
+    if repo_name.endswith(".git"):
+        repo_name = repo_name[:-4]
+
+    if not repo_name:
+        raise ValueError("Repository name must not be empty")
+
+    return path_parts[0], repo_name
