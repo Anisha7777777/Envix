@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from urllib.parse import urlparse
+from urllib.request import Request, urlopen
 
 def read_requirements(file_path: str) -> list[str]:
     dependencies = []
@@ -104,3 +105,25 @@ def parse_github_repo_url(url: str) -> tuple[str, str]:
         raise ValueError("Repository name must not be empty")
 
     return path_parts[0], repo_name
+
+def fetch_repository_entries(repo_url: str) -> list[dict]:
+    owner, repo = parse_github_repo_url(repo_url)
+    api_url = f"https://api.github.com/repos/{owner}/{repo}/contents"
+
+    request = Request(
+        api_url,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "Envix",
+        },
+    )
+
+    with urlopen(request, timeout=15) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+def extract_file_names(entries: list[dict]) -> list[str]:
+    file_names = []
+    for entry in entries:
+        if entry["type"] == "file":
+            file_names.append(entry["name"])
+    return file_names
