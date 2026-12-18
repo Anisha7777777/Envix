@@ -139,3 +139,13 @@ def fetch_github_package_json(repo_url: str) -> dict:
 
     with urlopen(request, timeout=15) as response:
         return json.loads(response.read().decode("utf-8"))
+
+def analyze_github_repository(repo_url: str) -> dict:
+    entries = fetch_repository_entries(repo_url)
+    file_names = extract_file_names(entries)
+    package_data = {}
+
+    if "package.json" in file_names:
+        package_data = fetch_github_package_json(repo_url)
+
+    return build_repository_report(file_names, package_data, [])
