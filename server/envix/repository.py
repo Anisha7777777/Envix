@@ -127,3 +127,15 @@ def extract_file_names(entries: list[dict]) -> list[str]:
         if entry["type"] == "file":
             file_names.append(entry["name"])
     return file_names
+
+def fetch_github_package_json(repo_url: str) -> dict:
+    owner, repo = parse_github_repo_url(repo_url)
+    api_url = f"https://api.github.com/repos/{owner}/{repo}/contents/package.json"
+    headers = {
+        "accept": "application/vnd.github.raw+json",
+        "User-Agent": "Envix",
+    }
+    request = Request(api_url, headers=headers)
+
+    with urlopen(request, timeout=15) as response:
+        return json.loads(response.read().decode("utf-8"))
